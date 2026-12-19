@@ -5,8 +5,8 @@ in Stata.
 
 Agency extracts and survey platforms often deliver categorical information
 as one-hot columns: `race_1`, `race_2`, ... in an administrative file, or
-one 0/1 column per answer choice in a Qualtrics-style export. Analysis in
-Stata usually wants the opposite shape, a single labeled categorical
+one 0/1 column per answer choice in a Qualtrics-style export. For analysis in
+Stata you usually want the opposite shape: a single labeled categorical
 variable that works with factor-variable notation, `tabulate`, and graphs.
 `undummy` is the bridge back: it verifies that the dummies are mutually
 exclusive, combines them into one variable with categories numbered 1, 2,
@@ -42,7 +42,7 @@ undummy fd1 fd2, generate(origin) varnames
 tabulate origin
 ```
 
-`origin` now holds 1 for the `fd1` (Domestic) rows and 2 for the `fd2`
+`origin` is now 1 for the `fd1` (Domestic) rows and 2 for the `fd2`
 (Foreign) rows, labeled with the dummy names. `r(generate)` returns the
 new variable's name and `r(k)` the number of categories.
 
