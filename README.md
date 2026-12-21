@@ -84,6 +84,14 @@ then check the log for `r(NNN);` errors or failed assertions.
   as on, so valid sets failed with r(459) or got extra categories.
 - 1.1.0 (2026-07-06): public release.
 
+## Companion book
+
+`undummy` is used in Chapter 5 of:
+
+Booth, E. A., and E. Teas. January 2027. *Applied Program Evaluation Using Stata:
+A Practical Workflow from Data to Deliverables*. Austin, TX: Applied Evidence Press.
+<https://ericabooth.github.io/applied-evaluation-stata/>
+
 ## Author
 
 Eric A. Booth, Sr Researcher, Texas 2036
