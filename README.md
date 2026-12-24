@@ -79,9 +79,8 @@ then check the log for `r(NNN);` errors or failed assertions.
 
 ## Changelog
 
-- 1.1.1 (2026-11-09): with `ignoretype`, a missing value in a numeric
-  dummy now counts as off. Before, it became the string "." and counted
-  as on, so valid sets failed with r(459) or got extra categories.
+- 1.1.1 (2026-11-09): with `ignoretype`, a missing value in a numeric dummy
+  counts as off. Results can differ from 1.1.0 for such data.
 - 1.1.0 (2026-07-06): public release.
 
 ## Companion book
