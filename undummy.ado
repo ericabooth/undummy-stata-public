@@ -1,5 +1,7 @@
 *! undummy -- recombine a set of dummy/indicator variables into one categorical variable
-*! version 1.1.2  26dec2026  Eric A. Booth, Sr Researcher, Texas 2036 (eric.a.booth@gmail.com)
+*! version 1.1.3  27dec2026  Eric A. Booth, Sr Researcher, Texas 2036 (eric.a.booth@gmail.com)
+* 1.1.3  27dec2026  every missing value (. and .a-.z) counts as off in an all-numeric
+*                   set; valuelab() and newvaluelab() names are checked first
 * 1.1.2  26dec2026  error 459 leaves the dataset unchanged
 * 1.1.1  09nov2026  with ignoretype, missing numeric dummies (. and .a-.z) count as
 *                   off
@@ -8,13 +10,41 @@
 program define undummy, rclass sortpreserve
 	version 16.0
 	syntax varlist [if] [in] ///
-		[, Generate(name) VALuelab(string) VARNames ///
+		[, Generate(name) VALuelab(name) VARNames ///
 		   NEWVALuelab(name) IGNORETYPE KEEPdummies CHECKdummies ]
 
 	marksample touse, novarlist
 	qui count if `touse'
 	if r(N) == 0 {
 		error 2000
+	}
+
+	* -- check the label names before anything is changed ----------------
+	if `"`generate'"' == "" local mz undummy
+	else local mz `generate'
+	local fl
+	if `"`checkdummies'"' == "" {
+		if `"`valuelab'"' != "" {
+			capture label list `valuelab'
+			if _rc {
+				di as err "undummy: value label {bf:`valuelab'} not found; define it before you name it in {bf:valuelab()}"
+				exit 111
+			}
+		}
+		else if `"`varnames'"' != "" | `"`newvaluelab'"' != "" {
+			if `"`newvaluelab'"' != "" local fl `newvaluelab'
+			else local fl = substr("undummylab_`mz'", 1, 32)
+			capture label list `fl'
+			if !_rc {
+				* a default-named label that no variable uses is left over
+				* from an earlier run and may be replaced
+				qui ds, has(vallabel `fl')
+				if `"`newvaluelab'"' != "" | `"`r(varlist)'"' != "" {
+					di as err "undummy: value label {bf:`fl'} already exists; specify a new name in {bf:newvaluelab()}"
+					exit 110
+				}
+			}
+		}
 	}
 
 	* -- confirm there is room to add a working copy of each dummy ------
@@ -75,7 +105,9 @@ program define undummy, rclass sortpreserve
 
 	* -- treat 0 (numeric) or "0"/" " (string) as "not in this category" -
 	if `baseformat' == 0 {
-		qui recode `varlist' (0 = .) if `touse'
+		foreach v of local varlist {
+			qui replace `v' = . if (`v' == 0 | missing(`v')) & `touse'
+		}
 	}
 	else {
 		foreach v of local varlist {
@@ -101,8 +133,6 @@ program define undummy, rclass sortpreserve
 	}
 
 	* -- combine the dummies into one categorical variable --------------
-	if `"`generate'"' == "" local mz undummy
-	else local mz `generate'
 	cap confirm new variable `mz'
 	if _rc {
 		di as err "undummy: variable {bf:`mz'} already exists; specify a new name in {bf:generate()}"
@@ -110,12 +140,12 @@ program define undummy, rclass sortpreserve
 	}
 	qui egen `mz' = group(`varlist') if `touse', missing
 	qui lab var `mz' "`mz'"
-	local baselab : variable label `base'
-	if `"`baselab'"' != "" qui lab var `mz' `"`baselab'"'
+	local first : word 1 of `varlistoriginal'
+	mata: st_varlabel("`mz'", st_varlabel("`first'") != "" ? st_varlabel("`first'") : "`mz'")
 
 	* -- attach value labels ---------------------------------------------
 	if `"`valuelab'"' != "" {
-		cap lab val `mz' `valuelab'
+		lab val `mz' `valuelab'
 		if `"`varnames'"' != "" | `"`newvaluelab'"' != "" {
 			di as err "undummy: only one of {bf:valuelab()} or ({bf:varnames} / {bf:newvaluelab()}) may be specified; {bf:valuelab()} was applied"
 		}
@@ -141,15 +171,14 @@ program define undummy, rclass sortpreserve
 			}
 			local ++q
 		}
-		local fl undummylab_`mz'
-		if `"`newvaluelab'"' != "" local fl `newvaluelab'
-		cap lab def `fl' `forlab', modify
+		cap lab def `fl' `forlab', replace
 		if _rc {
-			di as err "undummy: could not define value label {bf:`fl'}; {bf:`mz'} was created without value labels"
+			local rc = _rc
+			di as err "undummy: could not define value label {bf:`fl'}"
+			drop `mz'
+			exit `rc'
 		}
-		else {
-			lab val `mz' `fl'
-		}
+		lab val `mz' `fl'
 	}
 
 	* -- cleanup and stored results --------------------------------------
