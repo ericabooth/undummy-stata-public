@@ -1,5 +1,5 @@
 {smcl}
-{* *! version 1.1.3  2026-12-27}{...}
+{* *! version 1.1.4  2026-12-27}{...}
 {viewerjumpto "Syntax" "undummy##syntax"}{...}
 {viewerjumpto "Description" "undummy##description"}{...}
 {viewerjumpto "Options" "undummy##options"}{...}

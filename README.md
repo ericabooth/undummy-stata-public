@@ -82,6 +82,8 @@ then check the log for `r(NNN);` errors or failed assertions.
 
 ## Changelog
 
+- 1.1.4 (2026-12-27): `generate()` may be a long name with accented letters, and
+  a default-named value label that a variable uses in any label language is kept.
 - 1.1.3 (2026-12-27): every missing value, `.` and `.a`-`.z`, counts as off in
   an all-numeric set, and the names in `valuelab()` and `newvaluelab()` are
   checked before the dataset changes.

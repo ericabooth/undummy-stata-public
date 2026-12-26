@@ -1,5 +1,7 @@
 *! undummy -- recombine a set of dummy/indicator variables into one categorical variable
-*! version 1.1.3  27dec2026  Eric A. Booth, Sr Researcher, Texas 2036 (eric.a.booth@gmail.com)
+*! version 1.1.4  27dec2026  Eric A. Booth, Sr Researcher, Texas 2036 (eric.a.booth@gmail.com)
+* 1.1.4  27dec2026  the default label name may follow a long accented generate()
+*                   name; a label used in any label language is kept
 * 1.1.3  27dec2026  every missing value (. and .a-.z) counts as off in an all-numeric
 *                   set; valuelab() and newvaluelab() names are checked first;
 *                   an if or in that leaves out observations needs keepdummies
@@ -42,13 +44,24 @@ program define undummy, rclass sortpreserve
 		}
 		else if `"`varnames'"' != "" | `"`newvaluelab'"' != "" {
 			if `"`newvaluelab'"' != "" local fl `newvaluelab'
-			else local fl = substr("undummylab_`mz'", 1, 32)
+			else local fl = usubstr("undummylab_`mz'", 1, 32)
 			capture label list `fl'
 			if !_rc {
 				* a default-named label that no variable uses is left over
 				* from an earlier run and may be replaced
 				qui ds, has(vallabel `fl')
-				if `"`newvaluelab'"' != "" | `"`r(varlist)'"' != "" {
+				local inuse `r(varlist)'
+				* a variable may also use it in another label language
+				qui label language
+				local langs `r(languages)'
+				qui ds
+				foreach v in `r(varlist)' {
+					foreach l of local langs {
+						local vl : char `v'[_lang_l_`l']
+						if "`vl'" == "`fl'" local inuse `inuse' `v'
+					}
+				}
+				if `"`newvaluelab'"' != "" | "`inuse'" != "" {
 					di as err "undummy: value label {bf:`fl'} already exists; specify a new name in {bf:newvaluelab()}"
 					exit 110
 				}
