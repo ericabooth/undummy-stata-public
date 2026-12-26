@@ -3,12 +3,12 @@ d undummy: recombine a set of indicator variables into one categorical variable
 d
 d undummy reverses one-hot (dummy) coding. It combines a set of mutually
 d exclusive indicator variables, numeric or string, into a single
-d categorical variable, with value labels taken from an existing label,
-d from the indicator names, or stored under a new label name. It verifies
-d that the indicators are mutually exclusive before it combines them, and
-d it can run that check alone. It is useful for agency extracts and
-d survey-platform exports that deliver one column per category. The
-d original indicators are dropped unless you add keepdummies.
+d categorical variable, with value labels from an existing label or from
+d the indicator names. It verifies that the indicators are mutually
+d exclusive before it combines them, and it can run that check alone. It
+d is useful for agency extracts and survey-platform exports that deliver
+d one column per category. The original indicators are dropped unless you
+d add keepdummies.
 d
 d Requires: Stata 16.0 or later. No other dependencies.
 d
