@@ -1,7 +1,8 @@
 *! undummy -- recombine a set of dummy/indicator variables into one categorical variable
 *! version 1.1.3  27dec2026  Eric A. Booth, Sr Researcher, Texas 2036 (eric.a.booth@gmail.com)
 * 1.1.3  27dec2026  every missing value (. and .a-.z) counts as off in an all-numeric
-*                   set; valuelab() and newvaluelab() names are checked first
+*                   set; valuelab() and newvaluelab() names are checked first;
+*                   an if or in that leaves out observations needs keepdummies
 * 1.1.2  26dec2026  error 459 leaves the dataset unchanged
 * 1.1.1  09nov2026  with ignoretype, missing numeric dummies (. and .a-.z) count as
 *                   off
@@ -17,6 +18,14 @@ program define undummy, rclass sortpreserve
 	qui count if `touse'
 	if r(N) == 0 {
 		error 2000
+	}
+	if `"`keepdummies'`checkdummies'"' == "" {
+		qui count if !`touse'
+		if r(N) {
+			di as err "undummy: {bf:if} or {bf:in} leaves out " r(N) " observations; add {bf:keepdummies}, because dropping the"
+			di as err "dummies would lose their values in those observations"
+			exit 198
+		}
 	}
 
 	* -- check the label names before anything is changed ----------------

@@ -20,8 +20,8 @@ Dummies may be numeric or string (values of `0`, missing, `"0"`, `" "`, or
 `checkdummies` option runs the mutual-exclusivity check alone, which is
 useful for telling a true single-select set apart from a
 check-all-that-apply block before committing to the transformation. By
-default the original dummies are dropped, including their values outside an
-`if`/`in` sample; `keepdummies` keeps them.
+default the original dummies are dropped; `keepdummies` keeps them, and it is
+required when `if` or `in` leaves out observations.
 
 ## Install
 

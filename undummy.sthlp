@@ -68,10 +68,10 @@ receive their own (unlabeled) category, and observations outside the
 
 {pstd}
 By default the original dummies are dropped after the categorical variable
-is created; specify {cmd:keepdummies} to keep them.  With {it:if} or
-{it:in}, the values of the dummies outside the sample are dropped too, and
-the new variable is missing there, so add {cmd:keepdummies} when you need
-those values.  If {cmd:undummy} stops with an error, the dataset is
+is created; specify {cmd:keepdummies} to keep them.  When {it:if} or
+{it:in} leaves out observations, {cmd:keepdummies} is required, because the
+new variable is missing there and dropping the dummies would lose their
+values.  If {cmd:undummy} stops with an error, the dataset is
 unchanged.  The new variable
 gets the variable label of the first dummy in {it:varlist}, when one
 exists.
@@ -97,8 +97,8 @@ test of {cmd:_rc}.
 
 {phang}
 {opt keepdummies} keeps the original dummy variables.  By default they are
-dropped, in all observations, once the categorical variable has been
-created.
+dropped once the categorical variable has been created.  It is required when
+{it:if} or {it:in} leaves out observations.
 
 {dlgtab:Labeling}
 
