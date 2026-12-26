@@ -7,7 +7,8 @@ d categorical variable, with value labels taken from an existing label,
 d from the indicator names, or stored under a new label name. It verifies
 d that the indicators are mutually exclusive before it combines them, and
 d it can run that check alone. It is useful for agency extracts and
-d survey-platform exports that deliver one column per category.
+d survey-platform exports that deliver one column per category. The
+d original indicators are dropped unless you add keepdummies.
 d
 d Requires: Stata 16.0 or later. No other dependencies.
 d
